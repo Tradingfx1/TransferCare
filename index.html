@@ -231,6 +231,38 @@ footer .logo span { color: var(--yellow); }
   font-size: 11px;
   color: #666;
 }
+
+.payment-panel {
+  margin-top: 24px;
+  padding: 26px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: #fffdf5;
+}
+.payment-panel h2 { margin: 10px 0; }
+.payment-panel > p { color: var(--muted); line-height: 1.6; }
+.payment-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-top: 20px;
+}
+.payment-option {
+  border: 1px solid var(--border);
+  background: white;
+  border-radius: 6px;
+  padding: 20px;
+}
+.payment-option p {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+.payment-option .secondary-button { margin-top: 8px; }
+@media(max-width: 800px) {
+  .payment-options { grid-template-columns: 1fr; }
+}
+
 @media(max-width: 800px) {
   nav {
     display: none;
@@ -371,6 +403,39 @@ footer .logo span { color: var(--yellow); }
     </form>
    
     <div class="result" id="formResult"></div>
+
+    <div class="payment-panel" id="paymentPanel" style="display:none">
+      <div class="eyebrow">PAYMENT INFORMATION</div>
+      <h2>Payment options</h2>
+      <p>
+        Your submitted request is not blocked by a payment. TransferCare is an
+        independent demonstration and does not charge a refund-release fee or
+        process real refunds. If a legitimate service charge ever applies, its
+        purpose and terms must be disclosed before you choose to pay.
+      </p>
+      <div class="payment-options">
+        <div class="payment-option">
+          <h3>M-Pesa</h3>
+          <p>For a real service, payment should be initiated through an authorised
+          payment provider. Never enter your M-Pesa PIN on this website.</p>
+          <button class="secondary-button" type="button" onclick="showPaymentNotice('M-Pesa')">
+            Continue with M-Pesa
+          </button>
+        </div>
+        <div class="payment-option">
+          <h3>Credit or debit card</h3>
+          <p>Card payments should use a secure, provider-hosted checkout. Do not
+          share your full card number or CVV in a website form or message.</p>
+          <button class="secondary-button" type="button" onclick="showPaymentNotice('card')">
+            Continue with card
+          </button>
+        </div>
+      </div>
+      <div class="form-note" id="paymentNotice" role="status">
+        Demo only: payment-provider integration has not been connected. No payment
+        will be requested or collected here.
+      </div>
+    </div>
   </div>
 </section>
 
@@ -427,7 +492,7 @@ document.querySelectorAll("nav a").forEach(link => {
   });
 });
 
-letRequests = {};
+const demoRequests = {};
 
 document.getElementById("refundForm").addEventListener("submit", function(e) {
   e.preventDefault();
@@ -439,18 +504,33 @@ document.getElementById("refundForm").addEventListener("submit", function(e) {
     issue: document.getElementById("problem").value,
     amount: document.getElementById("amount").value,
     currency: document.getElementById("currency").value,
-    status: "Demo request received"
+    status: "Demo request received — no payment required"
   };
 
   const result = document.getElementById("formResult");
   result.style.display = "block";
   result.innerHTML = "<strong>Demo request created!</strong><br>" +
     "Your sample reference: <strong>" + reference +
-    "</strong><br>Use this reference in the tracking section below.";
+    "</strong><br>Your request has been recorded in this browser demo. " +
+    "No payment is required to submit or track a refund request.";
 
   document.getElementById("trackingReference").value = reference;
+
+  const paymentPanel = document.getElementById("paymentPanel");
+  const amount = Number(document.getElementById("amount").value);
+  paymentPanel.style.display = amount > 100 ? "block" : "none";
+  paymentPanel.scrollIntoView({ behavior: "smooth", block: "start" });
+
   this.reset();
 });
+
+function showPaymentNotice(method) {
+  const notice = document.getElementById("paymentNotice");
+  notice.style.display = "block";
+  notice.textContent = method + " checkout is not connected in this demo. " +
+    "No payment has been taken. A real checkout must be connected to an authorised " +
+    "payment provider before accepting payments.";
+}
 
 function trackRequest() {
   const reference = document.getElementById("trackingReference").value.trim();
